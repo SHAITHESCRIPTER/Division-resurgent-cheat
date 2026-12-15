@@ -1,0 +1,8 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -e
+cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=mingw.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build build-win
+x86_64-w64-mingw32-strip build-win/DivResOverlay.exe
+cp DivResOverlay.ini build-win/
+cp build-win/DivResOverlay.exe ~/storage/downloads/ 2>/dev/null || true
+echo "done -> Downloads/DivResOverlay.exe"
