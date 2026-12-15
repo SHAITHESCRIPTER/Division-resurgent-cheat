@@ -1,0 +1,39 @@
+cmake_minimum_required(VERSION 3.20)
+project(DivResOverlay CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if (MSVC)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
+include(FetchContent)
+FetchContent_Declare(imgui
+  GIT_REPOSITORY https://github.com/ocornut/imgui.git
+  GIT_TAG        v1.90.9
+  GIT_SHALLOW    TRUE)
+FetchContent_MakeAvailable(imgui)
+
+add_executable(DivResOverlay
+  src/main.cpp src/mem.cpp src/config.cpp src/overlay.cpp src/features.cpp
+  ${imgui_SOURCE_DIR}/imgui.cpp
+  ${imgui_SOURCE_DIR}/imgui_draw.cpp
+  ${imgui_SOURCE_DIR}/imgui_tables.cpp
+  ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+  ${imgui_SOURCE_DIR}/backends/imgui_impl_win32.cpp
+  ${imgui_SOURCE_DIR}/backends/imgui_impl_dx11.cpp)
+
+target_include_directories(DivResOverlay PRIVATE
+  ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends src)
+target_compile_definitions(DivResOverlay PRIVATE
+  IMGUI_DEFINE_MATH_OPERATORS NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE _USE_MATH_DEFINES)
+target_link_libraries(DivResOverlay PRIVATE d3d11 dxgi dwmapi psapi)
+
+if (MSVC)
+  set_target_properties(DivResOverlay PROPERTIES
+    LINK_FLAGS "/SUBSYSTEM:WINDOWS /ENTRY:wWinMainCRTStartup"
+    OUTPUT_NAME "DivResOverlay")
+else()
+  target_link_options(DivResOverlay PRIVATE
+    -mwindows -municode -static -static-libgcc -static-libstdc++)
+endif()
